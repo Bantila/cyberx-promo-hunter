@@ -11,6 +11,7 @@ from aiogram import Bot, Dispatcher
 from aiogram.exceptions import TelegramForbiddenError, TelegramNetworkError, TelegramRetryAfter, TelegramServerError
 from aiogram.filters import Command
 from aiogram.types import Message
+from dotenv import dotenv_values
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, SecretStr, ValidationError
 from telethon import TelegramClient, events
 from telethon.errors import FloodWaitError
@@ -30,6 +31,21 @@ class Settings(BaseModel):
     channel_username: Annotated[str, Field(pattern=r"^[a-zA-Z0-9_]+$")]
     channel_id: PositiveInt | None = None
     allowed_users: Annotated[set[PositiveInt], Field(min_length=1)]
+
+
+def load_settings(root):
+    legacy = root / "secrets/config.json"
+    if legacy.is_file():
+        return Settings.model_validate_json(legacy.read_bytes())
+    values = dotenv_values(root / ".env", interpolate=False, encoding="utf-8-sig")
+    return Settings(
+        api_id=values.get("API_ID"),
+        api_hash=values.get("API_HASH") or None,
+        bot_token=values.get("BOT_TOKEN") or None,
+        channel_username=values.get("CHANNEL_USERNAME"),
+        channel_id=values.get("CHANNEL_ID") or None,
+        allowed_users=(values.get("ALLOWED_USERS") or "").split(","),
+    )
 
 
 def dispatcher(allowed, store):
@@ -147,9 +163,10 @@ async def run(mode, cfg):
             raise SystemExit("Указанный источник не является каналом.")
         if mode == "login":
             print(f"Канал @{channel.username}, channel_id = {channel.id}")
+            print(f"Telegram ID аккаунта чтения: {(await client.get_me()).id}")
             return
         if cfg.channel_id != channel.id:
-            raise SystemExit("Проверьте channel_id в secrets/config.json.")
+            raise SystemExit("Проверьте CHANNEL_ID в .env или channel_id в secrets/config.json.")
         if channel.left:
             raise SystemExit("Подпишите аккаунт чтения на канал, затем повторите запуск.")
         store = Store(DATA / "hunter.sqlite")
@@ -188,9 +205,9 @@ if __name__ == "__main__":
     # Third-party exception logs can include Telegram identifiers and tokens.
     logging.disable(logging.CRITICAL)
     try:
-        cfg = Settings.model_validate_json((ROOT / "secrets/config.json").read_bytes())
+        cfg = load_settings(ROOT)
     except (OSError, ValidationError):
-        raise SystemExit("Проверьте secrets/config.json по образцу config.example.json.")
+        raise SystemExit("Проверьте .env по образцу .env.example или настройки в secrets/config.json.")
     try:
         asyncio.run(run(args.mode, cfg))
     except KeyboardInterrupt:

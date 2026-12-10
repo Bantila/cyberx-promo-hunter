@@ -15,6 +15,7 @@ pyaes==1.6.1
 pyasn1==0.6.5
 pydantic==2.14.4
 pydantic_core==2.50.5
+python-dotenv==1.2.4
 rsa==4.9.1
 Telethon==1.46.0
 typing-inspection==0.4.5

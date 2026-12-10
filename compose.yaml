@@ -6,6 +6,7 @@ services:
     init: true
     read_only: true
     volumes:
+      - ./.env:/app/.env:ro
       - ./secrets:/app/secrets:ro
       - ./data:/app/data
     logging:
