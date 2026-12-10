@@ -1,0 +1,8 @@
+{
+  "api_id": 1,
+  "api_hash": "REPLACE_WITH_TELEGRAM_API_HASH",
+  "bot_token": "REPLACE_WITH_BOTFATHER_TOKEN",
+  "channel_username": "cyberxcommunity",
+  "channel_id": null,
+  "allowed_users": [1]
+}
