@@ -1,0 +1,14 @@
+.gh-cache/
+.venv/
+.cache/
+.tmp/
+.env*
+!.env.example
+__pycache__/
+*.session*
+*.sqlite*
+*.db*
+*.log
+data/
+secrets/
+backups/
